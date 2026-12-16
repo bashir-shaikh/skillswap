@@ -1,0 +1,48 @@
+# Render Blueprint for SkillSwap.
+# Deploy: Render dashboard -> New -> Blueprint -> connect the GitHub repo.
+# Full step-by-step (including the Neon Postgres database) is in
+# docs/DEPLOYMENT.md. Secrets are marked `sync: false` so Render prompts
+# for them in the dashboard instead of storing them in git.
+services:
+  - type: web
+    name: skillswap
+    runtime: node
+    plan: free
+    region: singapore # closest Render region to India; change if your users are elsewhere
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Demo users must never exist on the public site.
+      - key: SEED_DEMO
+        value: "false"
+      # Neon Postgres connection string (pooled, with ?sslmode=require).
+      # Without this the app falls back to a local SQLite file that is
+      # wiped on every restart/redeploy — do not skip it.
+      - key: DATABASE_URL
+        sync: false
+      # Public URL of this service, e.g. https://skillswap.onrender.com
+      # Used in verification / password-reset email links. Set it after the
+      # first deploy (when Render shows your URL), then redeploy.
+      - key: APP_URL
+        sync: false
+      # Resend API key for verification / password-reset emails.
+      - key: RESEND_API_KEY
+        sync: false
+      # Sender address. onboarding@resend.dev only delivers to the Resend
+      # account owner's inbox; verify your own domain in Resend and use
+      # e.g. SkillSwap <hello@yourdomain.com> before inviting the public.
+      - key: EMAIL_FROM
+        value: SkillSwap <onboarding@resend.dev>
+      - key: SUPPORT_EMAIL
+        sync: false
+      # Keep false until Resend + a verified sending domain work, otherwise
+      # new users cannot finish signing up.
+      - key: REQUIRE_EMAIL_VERIFICATION
+        value: "false"

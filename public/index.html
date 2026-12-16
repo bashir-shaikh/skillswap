@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap — Teach what you know. Learn what you love.</title>
+  <meta name="description" content="SkillSwap matches people who can teach each other: list skills you can teach and want to learn, connect, message and schedule learning sessions." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">⇄</span> SkillSwap</a>
+    <nav id="mainNav" class="nav hidden">
+      <button data-view="matches" class="nav-btn active">Matches</button>
+      <button data-view="explore" class="nav-btn">Explore</button>
+      <button data-view="connections" class="nav-btn">Connections <span id="connBadge" class="badge hidden"></span></button>
+      <button data-view="messages" class="nav-btn">Messages</button>
+      <button data-view="sessions" class="nav-btn">Sessions</button>
+      <button data-view="progress" class="nav-btn">Progress</button>
+      <button data-view="profile" class="nav-btn">Profile</button>
+    </nav>
+    <div class="topbar-actions">
+      <span id="whoami" class="whoami"></span>
+      <button id="logoutBtn" class="btn ghost hidden">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Landing / auth -->
+    <section id="landingView">
+      <div class="hero">
+        <div class="hero-copy">
+          <h1>Teach what you know.<br />Learn what you love.</h1>
+          <p>SkillSwap connects people who can teach each other. List the skills you can
+             teach and the ones you want to learn — we find your mutual matches, you
+             connect, chat and schedule sessions. No fees, just exchange.</p>
+          <div class="swap-example">
+            <div class="swap-card"><strong>Aarav</strong><span>Teaches Python</span><span>Wants Graphic Design</span></div>
+            <div class="swap-arrow">⇄<small>perfect swap</small></div>
+            <div class="swap-card"><strong>Priya</strong><span>Teaches Graphic Design</span><span>Wants Python</span></div>
+          </div>
+          <p id="statsLine" class="stats-line"></p>
+        </div>
+
+        <div class="auth-card">
+          <div class="tabs">
+            <button id="tabLogin" class="tab active">Log in</button>
+            <button id="tabRegister" class="tab">Create profile</button>
+          </div>
+
+          <form id="loginForm">
+            <label>Email <input type="email" id="loginEmail" required placeholder="you@example.com" /></label>
+            <label>Password <input type="password" id="loginPassword" required placeholder="Your password" /></label>
+            <button class="btn primary full" type="submit">Log in</button>
+            <button class="btn full hidden" type="button" id="demoLoginBtn">▶ Try the demo account</button>
+            <p class="hint hidden" id="demoHint">Demo: aarav@demo.skillswap.app / demo1234 — seeded demo data, not real people.</p>
+            <p class="hint"><a href="#" id="forgotLink">Forgot your password?</a></p>
+          </form>
+
+          <form id="forgotForm" class="hidden">
+            <p class="hint">Enter your account email and we will send you a password reset link.</p>
+            <label>Email <input type="email" id="forgotEmail" required placeholder="you@example.com" /></label>
+            <button class="btn primary full" type="submit">Send reset link</button>
+            <p class="hint"><a href="#" id="backToLoginLink">← Back to log in</a></p>
+          </form>
+
+          <form id="resetForm" class="hidden">
+            <p class="hint">Choose a new password for your SkillSwap account.</p>
+            <label>New password <input type="password" id="resetPassword" required minlength="8" placeholder="At least 8 characters" /></label>
+            <button class="btn primary full" type="submit">Set new password</button>
+          </form>
+
+          <form id="registerForm" class="hidden">
+            <label>Name <input id="regName" required placeholder="Your name" /></label>
+            <label>Email <input type="email" id="regEmail" required placeholder="you@example.com" /></label>
+            <label>Password <input type="password" id="regPassword" required minlength="8" placeholder="At least 8 characters" /></label>
+            <label>Location <input id="regLocation" placeholder="City" /></label>
+            <label>Languages <input id="regLanguages" placeholder="Hindi, English" /></label>
+            <label>Timezone <input id="regTimezone" list="timezoneList" placeholder="Asia/Kolkata" /></label>
+            <label>Availability <input id="regAvailability" placeholder="Weekday evenings, weekends" /></label>
+            <label>Skills you can teach <input id="regTeach" placeholder="Python, Excel, Guitar" /></label>
+            <label>Skills you want to learn <input id="regLearn" placeholder="Graphic Design, Public Speaking" /></label>
+            <label>Bio <textarea id="regBio" rows="2" placeholder="A line about you"></textarea></label>
+            <label class="checkbox"><input type="checkbox" id="regTerms" required />
+              I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and
+              <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></label>
+            <button class="btn primary full" type="submit">Create profile &amp; find matches</button>
+            <p class="hint">We will email you a link to verify your address.</p>
+          </form>
+          <p id="authMessage" class="hint" role="status"></p>
+          <p id="authError" class="error"></p>
+        </div>
+      </div>
+
+      <section class="how">
+        <h2>How it works</h2>
+        <div class="how-grid">
+          <article><span>1</span><h3>Create your profile</h3><p>List skills you can teach and skills you want to learn.</p></article>
+          <article><span>2</span><h3>Get matched</h3><p>Our matching engine scores mutual fit and explains every match.</p></article>
+          <article><span>3</span><h3>Connect &amp; chat</h3><p>Send a request, then message your swap partner.</p></article>
+          <article><span>4</span><h3>Learn &amp; track</h3><p>Schedule sessions, leave reviews and track your progress.</p></article>
+        </div>
+      </section>
+    </section>
+
+    <div id="verifyBanner" class="banner hidden">
+      <span>Please verify your email address so you can recover your account if you forget your password.</span>
+      <button class="btn small" id="resendVerifyBtn" type="button">Resend verification email</button>
+    </div>
+
+    <!-- App views -->
+    <section id="matchesView" class="view hidden">
+      <h2>Your matches</h2>
+      <p class="sub">Ranked by mutual skill fit. Every score is explained — no black box.</p>
+      <div id="matchesGrid" class="grid"></div>
+    </section>
+
+    <section id="exploreView" class="view hidden">
+      <h2>Explore people</h2>
+      <div class="filters">
+        <input id="searchInput" placeholder="Search name, skill, bio…" />
+        <input id="skillInput" placeholder="Filter by skill (e.g. Python)" />
+        <input id="locationInput" placeholder="Filter by city" />
+        <button id="searchBtn" class="btn primary">Search</button>
+      </div>
+      <div id="exploreGrid" class="grid"></div>
+    </section>
+
+    <section id="connectionsView" class="view hidden">
+      <h2>Connections</h2>
+      <div id="connectionsList"></div>
+    </section>
+
+    <section id="messagesView" class="view hidden">
+      <h2>Messages</h2>
+      <div class="messages-layout">
+        <aside id="conversationList" class="conversation-list"></aside>
+        <div class="chat-pane">
+          <div id="chatHeader" class="chat-header">Pick a connected person to chat.</div>
+          <div id="chatMessages" class="chat-messages"></div>
+          <form id="chatForm" class="chat-form hidden">
+            <input id="chatInput" placeholder="Write a message…" autocomplete="off" />
+            <button class="btn primary" type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="sessionsView" class="view hidden">
+      <h2>Learning sessions</h2>
+      <form id="sessionForm" class="card form-grid">
+        <h3>Schedule a session</h3>
+        <label>Partner <select id="sessionPartner" required></select></label>
+        <label>Skill <input id="sessionSkill" required placeholder="e.g. Python" /></label>
+        <label>Title <input id="sessionTitle" placeholder="e.g. Python basics — session 1" /></label>
+        <label>Date &amp; time <input type="datetime-local" id="sessionWhen" required /></label>
+        <label>Duration (minutes) <input type="number" id="sessionDuration" value="60" min="15" max="480" /></label>
+        <label>Mode
+          <select id="sessionMode"><option value="online">Online</option><option value="in-person">In person</option></select>
+        </label>
+        <label class="wide">Notes <input id="sessionNotes" placeholder="What will you cover?" /></label>
+        <button class="btn primary" type="submit">Schedule session</button>
+      </form>
+      <div id="sessionsList"></div>
+    </section>
+
+    <section id="progressView" class="view hidden">
+      <h2>Learning progress</h2>
+      <form id="progressForm" class="card form-grid">
+        <h3>Track a skill</h3>
+        <label>Skill <input id="progressSkill" required placeholder="e.g. Graphic Design" /></label>
+        <label>Goal <input id="progressGoal" placeholder="e.g. Design a poster on my own" /></label>
+        <label>Progress <span id="progressPercentLabel">0%</span>
+          <input type="range" id="progressPercent" min="0" max="100" value="0" />
+        </label>
+        <label>Notes <input id="progressNotes" placeholder="What did you learn recently?" /></label>
+        <button class="btn primary" type="submit">Save progress</button>
+      </form>
+      <div id="progressList"></div>
+    </section>
+
+    <section id="profileView" class="view hidden">
+      <h2>Your profile</h2>
+      <form id="profileForm" class="card form-grid">
+        <label>Name <input id="profileName" required /></label>
+        <label>Location <input id="profileLocation" /></label>
+        <label>Languages <input id="profileLanguages" placeholder="Hindi, English" /></label>
+        <label>Timezone <input id="profileTimezone" list="timezoneList" placeholder="Asia/Kolkata" /></label>
+        <label class="wide">Availability <input id="profileAvailability" placeholder="Weekday evenings, weekends" /></label>
+        <label class="wide">Bio <textarea id="profileBio" rows="3"></textarea></label>
+        <label class="wide">Skills you can teach (comma separated) <input id="profileTeach" /></label>
+        <label class="wide">Skills you want to learn (comma separated) <input id="profileLearn" /></label>
+        <button class="btn primary" type="submit">Save profile</button>
+        <p id="profileSaved" class="hint"></p>
+      </form>
+      <div class="card">
+        <h3>Your account &amp; data</h3>
+        <p class="hint">Download a copy of everything SkillSwap stores about you, or permanently delete your account.</p>
+        <button class="btn small" id="exportDataBtn" type="button">Download my data</button>
+        <button class="btn small danger" id="deleteAccountBtn" type="button">Delete my account</button>
+      </div>
+      <div class="card">
+        <h3>Reviews about you</h3>
+        <div id="myReviews"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <footer>
+    <p>SkillSwap — accessible, affordable, community-driven learning through mutual skill exchange.
+       <span id="demoFooterNote" class="hidden">Demo users in this local build are fictional seed data.</span></p>
+    <p><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></p>
+  </footer>
+
+  <datalist id="timezoneList">
+    <option value="Asia/Kolkata"></option><option value="Asia/Dubai"></option>
+    <option value="Asia/Singapore"></option><option value="Asia/Tokyo"></option>
+    <option value="Europe/London"></option><option value="Europe/Berlin"></option>
+    <option value="America/New_York"></option><option value="America/Chicago"></option>
+    <option value="America/Los_Angeles"></option><option value="Australia/Sydney"></option>
+    <option value="UTC"></option>
+  </datalist>
+
+  <script src="app.js"></script>
+</body>
+</html>

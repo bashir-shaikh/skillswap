@@ -1,0 +1,35 @@
+{
+  "name": "skillswap",
+  "version": "1.1.0",
+  "description": "SkillSwap \u2014 a mutual skill-exchange platform that matches people who can teach each other. Node + Express, Postgres in production (SQLite for local dev).",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "seed": "node -e \"const {loadConfig}=require('./src/config');const {createDb}=require('./src/db');(async()=>{const db=createDb({config:loadConfig()});await db.init({seedDemo:true});console.log('Database initialised with demo data.');await db.close();})()\"",
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "keywords": [
+    "skill-exchange",
+    "learning-platform",
+    "matching-algorithm",
+    "nodejs",
+    "express",
+    "postgres",
+    "sqlite",
+    "rest-api"
+  ],
+  "author": "Bashir Shaikh",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "pg-mem": "^3.0.14"
+  }
+}
